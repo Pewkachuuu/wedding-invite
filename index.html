@@ -16,7 +16,8 @@
    TYPE   the artwork's own pixel lettering; Pixelify Sans only for the buttons
    LAYOUT one card-shaped stage (105x148) scaled to the screen; tall phones gain sky above and meadow below */
 html,body{margin:0;height:100%;background:#0b0626;overflow:hidden;touch-action:manipulation}
-#stage{position:absolute;left:0;top:0;width:1000px;transform-origin:0 0;overflow:hidden;background:#160846;opacity:0;transition:opacity .6s}
+#view{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1000px;transform:scale(.01);transform-origin:0 0;overflow:hidden;background:#160846;opacity:0;transition:opacity .6s}
 #stage.on{opacity:1}
 .l{position:absolute;left:0;top:0;width:1000px;will-change:transform}
 .l img,.px{position:absolute;display:block;image-rendering:pixelated;-webkit-user-drag:none;user-select:none}
@@ -40,34 +41,44 @@ html,body{margin:0;height:100%;background:#0b0626;overflow:hidden;touch-action:m
 #archBox img{left:0;top:0;width:744px;height:583px;transform:translateY(102%)}
 #heart{opacity:0}
 .mini{position:absolute;width:22px;height:19px;image-rendering:pixelated;pointer-events:none}
-#date{position:absolute;left:666px;top:73px;width:333px;height:263px;image-rendering:pixelated;opacity:0;transform-origin:50% 100%}
-#quest{position:absolute;left:199px;width:603px;height:169px;opacity:0}
+#mapLink{position:absolute;left:666px;top:73px;width:333px;height:263px;pointer-events:none;transition:transform .15s;-webkit-tap-highlight-color:transparent}
+#mapLink.live{pointer-events:auto;cursor:pointer}
+#mapLink.live:hover{transform:scale(1.04)}#mapLink.live:active{transform:scale(.97)}
+#mapLink:focus-visible{outline:6px solid #fff;outline-offset:4px}
+#date{position:absolute;left:0;top:0;width:333px;height:263px;image-rendering:pixelated;opacity:0;transform-origin:50% 100%}
+/* 'Open Maps' nudge: a little tan speech bubble pointing up at the date panel (sizes in card units) */
+#nudge{position:absolute;left:50%;top:calc(100% + 34px);white-space:nowrap;padding:6px 24px 12px;border:6px solid #5b2b2a;border-radius:8px;background:#ffd787;color:#221122;box-shadow:inset -6px -6px 0 #dd9454,0 6px 0 #5b2b2a;font:600 42px/1 "Pixelify Sans",ui-rounded,system-ui,sans-serif;opacity:0;transform:translate(-50%,20px);transition:opacity .4s,transform .4s}
+#nudge::before{content:"";position:absolute;left:50%;top:-30px;margin-left:-18px;border:18px solid transparent;border-bottom:18px solid #5b2b2a;border-top:0}
+#nudge::after{content:"";position:absolute;left:50%;top:-20px;margin-left:-12px;border:12px solid transparent;border-bottom:14px solid #ffd787;border-top:0}
+#nudge.on{opacity:1;transform:translate(-50%,0);animation:bob 1.2s ease-in-out .4s infinite}
+@keyframes bob{50%{transform:translate(-50%,-10px)}}
+#quest{position:absolute;opacity:0}
 .l img#title,.l img#quest{image-rendering:auto}
 .hrt{color:#d3330f}
 #ctrls{position:fixed;z-index:5;display:flex;gap:10px}
 #start{position:fixed;z-index:6;transform:translateX(-50%);font-size:19px;padding:0 22px 2px;animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{transform:translateX(-50%) scale(1.06)}}
 #start[hidden],#sound[hidden]{display:none}
-.btn{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 2px;border:3px solid #5b2b2a;border-radius:4px;background:#ffd787;color:#221122;box-shadow:inset -3px -3px 0 #dd9454,0 3px 0 #5b2b2a;font:600 17px/1 "Pixelify Sans",ui-rounded,system-ui,sans-serif;cursor:pointer}
+.btn{display:flex;white-space:nowrap;align-items:center;gap:8px;min-height:44px;padding:0 16px 2px;border:3px solid #5b2b2a;border-radius:4px;background:#ffd787;color:#221122;box-shadow:inset -3px -3px 0 #dd9454,0 3px 0 #5b2b2a;font:600 17px/1 "Pixelify Sans",ui-rounded,system-ui,sans-serif;cursor:pointer}
 #replay{opacity:0;pointer-events:none;transition:opacity .5s}
 #replay.on{opacity:1;pointer-events:auto}
 #sound[aria-pressed=false]{opacity:.75}
 .btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media (prefers-reduced-motion:reduce){.l img.cl,.tw,.bf,.bf i,#start{animation:none}}
+@media (prefers-reduced-motion:reduce){.l img.cl,.tw,.bf,.bf i,#start,#nudge.on{animation:none}}
 </style>
 </head>
 <body>
 <p class="sr">You are invited to the wedding of Fardin and Naseeha, January 2, 6:00 pm, at Banani DOHS.</p>
-<div id="stage" aria-hidden="true">
-  <div class="l" id="sky"><img id="bg" src="assets/bg.jpg" alt=""><div id="stars"></div></div>
-  <div class="l" id="clouds1"></div>
-  <div class="l" id="clouds2"></div>
-  <div class="l" id="farm"></div>
-  <div class="l" id="front"></div>
-  <div class="l" id="ui1"><img id="title" src="assets/title.png" alt=""><div id="hearts"></div></div>
-  <div class="l" id="hud"><canvas id="date" width="71" height="56"></canvas><img id="quest" src="assets/quest.png" alt=""></div>
-</div>
+<div id="view"><div id="stage">
+  <div class="l" id="sky" aria-hidden="true"><img id="bg" src="assets/bg.jpg" alt=""><div id="stars"></div></div>
+  <div class="l" id="clouds1" aria-hidden="true"></div>
+  <div class="l" id="clouds2" aria-hidden="true"></div>
+  <div class="l" id="farm" aria-hidden="true"></div>
+  <div class="l" id="front" aria-hidden="true"></div>
+  <div class="l" id="ui1" aria-hidden="true"><img id="title" src="assets/title.png" alt=""><div id="hearts"></div></div>
+  <div class="l" id="hud"><a id="mapLink" href="https://maps.app.goo.gl/xYh2iVFEqxyLNarb9" target="_blank" rel="noopener" aria-label="January 2, 6:00 pm at Banani DOHS. Open in Google Maps" tabindex="-1"><canvas id="date" width="568" height="448" aria-hidden="true"></canvas><span id="nudge" aria-hidden="true">Open Maps</span></a><img id="quest" src="assets/quest.png" alt="" aria-hidden="true"></div>
+</div></div>
 <button id="start" class="btn" type="button"><span class="hrt">&#9829;</span> Tap to open</button>
 <div id="ctrls"><button id="sound" class="btn" type="button" aria-pressed="true" hidden>&#9835; On</button><button id="replay" class="btn" type="button">&#8635; Replay</button></div>
 <audio id="music" src="assets/music.mp3" loop preload="auto"></audio>
@@ -91,7 +102,7 @@ const FRONT = [
   ['bluejazz', 2, 1057, 87, 87], ['tulip', 234, 1136, 85, 85], ['bluejazz', 754, 1153, 87, 87],
   ['sunflower', 19, 1265, 84, 84], ['tree2', 876, 1218, 189, 393], ['bush4', 907, 1003, 164, 164],
   // meadow below the card, only seen on tall phone screens
-  ['sunflower', 150, 1480, 84, 84], ['bluejazz', 850, 1650, 87, 87], ['tulip', 560, 1560, 85, 85],
+  ['poppy', 150, 1480, 87, 87], ['bluejazz', 850, 1650, 87, 87], ['tulip', 560, 1560, 85, 85],
   ['poppy', 330, 1660, 87, 87], ['bush1', -40, 1720, 167, 160], ['fairyrose', 700, 1760, 87, 87],
   ['bluejazz', 70, 1930, 87, 87], ['sunflower', 880, 1980, 84, 84], ['bush3', 830, 2090, 165, 160],
   ['tulip', 260, 2040, 85, 85], ['poppy', 600, 2130, 87, 87],
@@ -170,7 +181,29 @@ const G = {"g7":{"J":[".###","...#","...#","...#","...#","#..#",".##.","...."],"
   "layout":{"date":{"top":5,"clip":[27,5,66,14],"lh":10,"chars":[["J",34],["a",39],["n",44],[".",49],["2",54]]},"time":{"top":28,"clip":[27,28,66,36],"lh":10,"chars":[["6",32],[":",37],["0",39],["0",44],["p",52],["m",57]]},"loc":{"top":46,"clip":[22,46,67,52],"lh":7,"chars":[["B",23],["A",27],["N",31],["A",36],["N",40],["I",45],["D",49],["O",53],["H",57],["S",61]]}}};
 const DIG = '0123456789'.split(''), LOW = ['J', 'a', 'n', 'm', 'p'], CAPS = Object.keys(G.g5);
 const cv = $('#date'), cx = cv.getContext('2d');
-const blank = new Image(); blank.src = A('date_blank');
+const blank = new Image(); blank.src = A('date_blank');   // 8x the native 71x56 panel
+const handImg = new Image(); handImg.src = A('hand');      // the clock hand, native pixels, top-left at (5,14)
+const hubImg = new Image(); hubImg.src = A('hub');         // the hub it turns on, at (19,18)
+const maskImg = new Image(); maskImg.src = A('dial_mask'); // the dial window the hand stays inside
+const hc = document.createElement('canvas'); hc.width = 568; hc.height = 448; const hcx = hc.getContext('2d');
+// hand pivot, and how far it is turned back from evening (as drawn) to point at the sun (day)
+const PIV = [21, 20], ang = (x, y) => Math.atan2(y - PIV[1], x - PIV[0]);
+let HAND_FROM = ang(12.5, 28.5) - ang(5.5, 15);
+HAND_FROM = Math.atan2(Math.sin(HAND_FROM), Math.cos(HAND_FROM));
+function drawHand(now) {
+  if (!handImg.naturalWidth || !maskImg.naturalWidth) return;
+  // turns from day to evening while the reels roll, with a small cartoon overshoot
+  const t = reelT0 === null ? 0 : Math.min(1, Math.max(0, (now - reelT0 - 150) / 1900));
+  const a = HAND_FROM * (1 - backOut(t));
+  hcx.setTransform(1, 0, 0, 1, 0, 0); hcx.clearRect(0, 0, 568, 448); hcx.imageSmoothingEnabled = false;
+  hcx.globalCompositeOperation = 'source-over';
+  hcx.setTransform(8, 0, 0, 8, 0, 0); hcx.translate(PIV[0], PIV[1]); hcx.rotate(a);
+  hcx.drawImage(handImg, 5 - PIV[0], 14 - PIV[1]);
+  hcx.setTransform(1, 0, 0, 1, 0, 0); hcx.globalCompositeOperation = 'destination-in';
+  hcx.drawImage(maskImg, 0, 0, 568, 448); hcx.globalCompositeOperation = 'source-over';
+  cx.drawImage(hc, 0, 0);
+  if (hubImg.naturalWidth) cx.drawImage(hubImg, 19 * 8, 18 * 8, 32, 32);
+}
 let reels = [];
 function makeReels() {
   reels = [];
@@ -183,7 +216,7 @@ function makeReels() {
       seq.push(g); last = g;
     }
     seq[spins] = ch;
-    reels.push({P, set, x, seq, spins, start, dur});
+    reels.push({P, set, x, seq, spins, start: start * .7, dur: dur * .7});
   };
   add('date', 0, LOW, 9, 0, 1300); add('date', 1, LOW, 10, 80, 1450); add('date', 2, LOW, 11, 160, 1600);
   add('date', 3, ['.'], 0, 0, 1); add('date', 4, DIG, 16, 120, 1900);
@@ -201,8 +234,11 @@ function drawGlyph(set, ch, x, y) {
 }
 let reelT0 = null;
 function drawDate(now) {
-  cx.clearRect(0, 0, 71, 56);
-  if (blank.complete) cx.drawImage(blank, 0, 0);
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.imageSmoothingEnabled = false;
+  cx.clearRect(0, 0, 568, 448);
+  if (blank.naturalWidth) cx.drawImage(blank, 0, 0);
+  drawHand(now);
+  cx.setTransform(8, 0, 0, 8, 0, 0);   // the reels below work on the native 71x56 grid
   for (const R of reels) {
     let pos = 0;
     if (reelT0 !== null) pos = R.spins * backOut(Math.min(1, Math.max(0, (now - reelT0 - R.start) / R.dur)));
@@ -218,9 +254,13 @@ function drawDate(now) {
 }
 
 // ---------- sizing ----------
-let k = 1, H = CARD_H, top0 = 0;
+let k = 1, H = CARD_H, top0 = 0, lastVW = 0, lastVH = 0, nextCheck = 0;
 function size() {
-  const vw = innerWidth, vh = innerHeight;
+  // measure the box the card is drawn in (the real visible screen), not window.innerHeight:
+  // Android Chrome can report a stale or zoomed size there
+  const box = $('#view').getBoundingClientRect(), vw = box.width, vh = box.height;
+  if (!vw || !vh) return;
+  lastVW = vw; lastVH = vh;
   if (vh / vw >= CARD_H / 1000) { k = vw / 1000; H = Math.min(vh / k, 2300); }
   else { k = vh / CARD_H; H = CARD_H; }
   top0 = (H - CARD_H) * 0.45;
@@ -231,11 +271,20 @@ function size() {
   const mid = (H - CARD_H) / 2;
   Object.assign($('#title').style, {left: '135px', top: 438 + mid + 'px', width: '716px', height: '86px'});
   Object.assign(heartsEl.style, {position: 'absolute', left: '247px', top: 563 + mid + 'px'});
-  $('#quest').style.top = (H - 172) + 'px';
+  // quest box: centred in the grass between the couple's feet (y 1325) and the bottom of the screen
+  // quest box: as big as the grass below the couple's feet (y 1325) allows, centred in it
+  const space = H - (top0 + 1325), grow = Math.min(1, Math.max(0, (space - 84) / (280 - 84)));
+  const qw = 603 + (860 - 603) * grow, qh = qw * 111 / 396;
+  Object.assign($('#quest').style, {width: qw + 'px', height: qh + 'px', left: 500 - qw / 2 + 'px',
+    top: Math.min(H - qh - 3, (top0 + 1325 + H) / 2 - qh / 2) + 'px'});
   const c = $('#ctrls').style; c.left = Math.max(12, left + 14 * k) + 'px'; c.top = Math.max(12, top + 14 * k) + 'px';
   const b = $('#start').style; b.left = left + 495 * k + 'px'; b.top = top + (563 + mid + 110) * k + 'px';
 }
-addEventListener('resize', size); size();
+addEventListener('resize', size);
+if (window.ResizeObserver) new ResizeObserver(size).observe($('#view'));
+if (window.visualViewport) visualViewport.addEventListener('resize', size);
+addEventListener('load', size); addEventListener('pageshow', size);
+size();
 
 // ---------- frame loop: camera glide (scene 1 -> 2) + pointer parallax ----------
 const S = {p: 0, mx: 0, my: 0, tx: 0, ty: 0};
@@ -261,12 +310,14 @@ function frame(now) {
   tr('#front', mx * -22, top0 + (1 - oc(seg(p, .2, 1))) * H * 1.4 + my * -12);
   if (now >= catNext) { catI = (catI + 1) % CAT_MS.length; catNext = now + CAT_MS[catI]; $('#cat').style.backgroundPositionX = -catI * 93 + 'px'; }
   drawDate(now);
+  // safety net: some Android browsers change the visible area without a resize event
+  if (now >= nextCheck) { nextCheck = now + 500; const v = $('#view').getBoundingClientRect(); if (Math.abs(v.width - lastVW) > .5 || Math.abs(v.height - lastVH) > .5) size(); }
   requestAnimationFrame(frame);
 }
 
 // ---------- loading ----------
 const ALL = ['bg.jpg', ...new Set([...FARM, ...FRONT].filter(Array.isArray).map(i => i[0] + '.png')),
-  'title.png', ...CLOUD_PX.map((c, i) => `cloud${i}.png`), 'grass.png', 'heart_full.png', 'heart_empty.png', 'butterfly_sheet.png', 'cat_sheet.png', 'arch.png', 'quest.png', 'date_blank.png'];
+  'title.png', ...CLOUD_PX.map((c, i) => `cloud${i}.png`), 'grass.png', 'heart_full.png', 'heart_empty.png', 'butterfly_sheet.png', 'cat_sheet.png', 'arch.png', 'quest.png', 'date_blank.png', 'hand.png', 'hub.png', 'dial_mask.png'];
 const load = src => new Promise(res => { const i = new Image(); i.onload = i.onerror = () => res(); i.src = 'assets/' + src; });
 let loaded = 0;
 const loading = Promise.all(ALL.map(s => load(s).then(() => loaded++)));
@@ -290,6 +341,7 @@ function reset() {
   fulls.forEach(f => f.classList.remove('on'));
   for (const el of ['#date', '#quest', '#heart', '#arch']) $(el).getAnimations().forEach(a => a.cancel());
   clearInterval(miniTimer); $('#replay').classList.remove('on');
+  $('#mapLink').classList.remove('live'); $('#mapLink').tabIndex = -1; $('#nudge').classList.remove('on');
 }
 
 async function play() {
@@ -322,7 +374,8 @@ async function play() {
     {opacity: 1, transform: 'translateY(0) scale(1.07,.93) rotate(0)', offset: .8},
     {opacity: 1, transform: 'none'}], {duration: reduce ? 1 : 950, easing: 'ease-out'});
   reelT0 = performance.now() - (reduce ? 1e5 : 0);
-  await wait(reduce ? 0 : 2900);
+  $('#mapLink').classList.add('live'); $('#mapLink').tabIndex = 0;
+  await wait(reduce ? 0 : 1500);
   // Scene 4: wedding arch rises out of the ground
   await anim($('#arch'), [{transform: 'translateY(102%)'}, {transform: 'translateY(-5%)', offset: .7}, {transform: 'translateY(0)'}],
     {duration: reduce ? 1 : 900, easing: 'cubic-bezier(.25,.9,.35,1)'});
@@ -332,6 +385,7 @@ async function play() {
     {duration: reduce ? 1 : 750, easing: 'cubic-bezier(.2,.9,.3,1)'});
   await wait(reduce ? 0 : 1200);
   $('#replay').classList.add('on');
+  $('#nudge').classList.add('on');
 }
 
 // ---------- music ----------
